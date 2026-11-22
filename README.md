@@ -72,25 +72,23 @@ when the input stream opens, which silences the first second: press, wait a beat
 
 ### In the background
 
-On Windows, as the scheduled task `kakitori` under `pythonw`, started at logon, on unlock and every hour, with
+On Windows, as the scheduled task `kakitori` under `pythonw`, started at logon and on unlock, with
 output to `DICTATION_LOG_FILE`. Register it once from PowerShell, with this directory:
 
 ```powershell
 $action = New-ScheduledTaskAction -Execute "C:\path\to\kakitori\.venv\Scripts\pythonw.exe" -Argument "`"C:\path\to\kakitori\dictate.py`""
 # Logon and unlock triggers are bound to the current user: any-user triggers are refused without an elevated shell
 $logon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$hourly = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Hours 1)
-$hourly.Repetition.StopAtDurationEnd = $false
 # StateChange 8 is session unlock
 $unlock = New-CimInstance -CimClass (Get-CimClass -Namespace ROOT\Microsoft\Windows\TaskScheduler -ClassName MSFT_TaskSessionStateChangeTrigger) -Property @{ StateChange = 8; UserId = $env:USERNAME } -ClientOnly
 # Priority 2 is above normal: the default 7 is below normal, and a batch job that takes every core then delays each press
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -Priority 2
-Register-ScheduledTask -TaskName kakitori -Action $action -Trigger $logon, $hourly, $unlock -Settings $settings -Principal (New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive)
+Register-ScheduledTask -TaskName kakitori -Action $action -Trigger $logon, $unlock -Settings $settings -Principal (New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive)
 ```
 
 `Start-ScheduledTask` and `Stop-ScheduledTask` control it; stop it before running `uv run dictate.py` by hand,
 otherwise both react to the hotkey. The llama-servers can be registered the same way; disable those tasks rather
-than ending them, since an hourly trigger restarts an ended task.
+than ending them, since the unlock trigger restarts an ended task.
 
 On macOS, launchd runs it at login and whenever it exits. Save this as `~/Library/LaunchAgents/local.kakitori.plist`,
 with your interpreter, this directory and the log path in place of the `/path/to` ones:

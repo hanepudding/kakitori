@@ -62,7 +62,7 @@ system prompt stays cached: with fewer, the steps evict each other's prompt on e
 took a third longer on one slot. Each slot holds the longest step prompt, `digits` at 658 tokens, plus
 `DICTATION_MAX_NEW_TOKENS` in and out: 2048 tokens of `-c` per slot at the default 512. One llama-server can also serve
 both models in router mode: both settings then take its one address, and it picks each model by the name kakitori sends,
-`DICTATION_SERVER_MODEL` and `DICTATION_NORMALIZER_MODEL` (`qwen3-asr-1.7b` and `gemma-4-e4b-it` by default). Hold
+`DICTATION_SERVER_MODEL` and `DICTATION_NORMALIZER_MODEL`. Hold
 Ctrl+H to talk, release to paste. At `-c 2048` an utterance can run to about 100 s; a press with the server or the
 microphone unavailable pastes a `[dictation] ...` notice instead of a transcript.
 

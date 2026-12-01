@@ -19,7 +19,7 @@ class Settings:
     server: str
     server_model: str
     normalizer: str | None
-    normalizer_model: str
+    normalizer_model: str | None
     normalize_steps: tuple[str, ...]
     max_new_tokens: int
     timeout_sec: float
@@ -47,10 +47,11 @@ def _path(value: str) -> Path:
 
 
 def log_file() -> Path:
-    return _path(_get("DICTATION_LOG_FILE", "~/.local/state/dictation/dictation.log"))
+    return _path(_require("DICTATION_LOG_FILE"))
 
 
 def load() -> Settings:
+    normalizer = _get("DICTATION_NORMALIZER")
     return Settings(
         hotkey=_get("DICTATION_HOTKEY", "<ctrl>+h"),
         mode=_get("DICTATION_MODE", "hold"),
@@ -58,8 +59,8 @@ def load() -> Settings:
         vocab=_path(_get("DICTATION_VOCAB", "vocab.txt")),
         server=_require("DICTATION_SERVER"),
         server_model=_require("DICTATION_SERVER_MODEL"),
-        normalizer=_get("DICTATION_NORMALIZER"),
-        normalizer_model=_get("DICTATION_NORMALIZER_MODEL", "gemma-4-e4b-it"),
+        normalizer=normalizer,
+        normalizer_model=_require("DICTATION_NORMALIZER_MODEL") if normalizer else None,
         normalize_steps=tuple(s.strip() for s in _get("DICTATION_NORMALIZE_STEPS", "digits,de").split(",")),
         max_new_tokens=int(_get("DICTATION_MAX_NEW_TOKENS", "512")),
         timeout_sec=float(_get("DICTATION_TIMEOUT_SEC", "60")),

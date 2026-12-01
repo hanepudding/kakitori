@@ -1,4 +1,5 @@
-"""Settings from the project's .env. A blank or unset key takes the default, which .env.example documents."""
+"""Settings from the project's .env. A key read with _require must be set; any other blank or unset key takes the
+default, which .env.example documents."""
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,6 +34,13 @@ def _get(key: str, default: str | None = None) -> str | None:
     return os.environ.get(key, "").strip() or default
 
 
+def _require(key: str) -> str:
+    value = _get(key)
+    if value is None:
+        raise SystemExit(f"{key} is not set: fill it in .env")
+    return value
+
+
 def _path(value: str) -> Path:
     path = Path(value).expanduser()
     return path if path.is_absolute() else ROOT / path
@@ -48,8 +56,8 @@ def load() -> Settings:
         mode=_get("DICTATION_MODE", "hold"),
         language=_get("DICTATION_LANGUAGE"),
         vocab=_path(_get("DICTATION_VOCAB", "vocab.txt")),
-        server=_get("DICTATION_SERVER", "http://127.0.0.1:8080"),
-        server_model=_get("DICTATION_SERVER_MODEL", "qwen3-asr-1.7b"),
+        server=_require("DICTATION_SERVER"),
+        server_model=_require("DICTATION_SERVER_MODEL"),
         normalizer=_get("DICTATION_NORMALIZER"),
         normalizer_model=_get("DICTATION_NORMALIZER_MODEL", "gemma-4-e4b-it"),
         normalize_steps=tuple(s.strip() for s in _get("DICTATION_NORMALIZE_STEPS", "digits,de").split(",")),

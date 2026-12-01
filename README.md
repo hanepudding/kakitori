@@ -1,11 +1,11 @@
 # Kakitori
 
 Local push-to-talk dictation for Windows and macOS. Hold a hotkey, speak, release: the sentence is transcribed by a
-local speech model, optionally rewritten into written form (digits, unit symbols, 的/地/得, fillers and false starts
-removed) by a local chat model, and pasted into whatever window has focus. Chinese, English and Japanese can be mixed
+speech model, optionally rewritten into written form (digits, unit symbols, 的/地/得, fillers and false starts
+removed) by a chat model, and pasted into whatever window has focus. Chinese, English and Japanese can be mixed
 in one sentence.
 
-Everything runs on your own machine. This program holds no model: it records, talks to two HTTP servers, and pastes.
+This program holds no model: it records, talks to two HTTP servers, and pastes.
 
 This was vibe coded and is kept deliberately small. The rest of this file is written for the coding assistant you
 will hand it to. If you are reading it yourself, all of it is:
